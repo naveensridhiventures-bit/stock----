@@ -11,7 +11,7 @@
  *  4. Open the Web app URL on your phone ▶ "Add to Home screen".
  *****************************************************************/
 
-const SECRET_KEY   = '1234';                 // <-- CHANGE THIS PIN
+const SECRET_KEY   = 'CHANGE_ME';              // <-- CHANGE THIS PIN
 const IMAGE_FOLDER = 'Stock Ledger Photos';
 
 const TABLES = {

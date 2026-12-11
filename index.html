@@ -231,7 +231,7 @@ const TYPES = {
 };
 const CATS = ['Mixing','Damage','Vehicle','Porter','Bill','Cold Room','Other'];
 const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Phone storage full!')}}};
-let CFG = Object.assign({url:'',key:'',pk:5,optPk:false,optNotes:false,optPend:true}, LS.get('sl_cfg',{}));
+let CFG = Object.assign({url:'https://script.google.com/macros/s/AKfycbwIfVh-bkpIteDDAhU6jGLi_GdxdzfEd3ctr4schYLP4WoKh5SozZ0oSEBJe9Kogtnh/exec',key:'',pk:5,optPk:false,optNotes:false,optPend:true}, LS.get('sl_cfg',{}));
 let S = LS.get('sl_state',{entries:{},days:{},images:{}});
 let OUT = LS.get('sl_out',[]);
 let CUR = todayStr(), CAT = 'Damage', PHF = 'date', syncing = false, lastErr = '';

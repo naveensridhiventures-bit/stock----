@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0b5cab">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Stock Ledger</title>
+<style>
+:root{--b:#0b5cab;--b2:#e8f1fb;--ink:#17212b;--mut:#6b7785;--line:#e2e8ef;--bg:#f4f7fa;--ok:#1a8a4a;--warn:#c77700;--bad:#c62828;--card:#fff}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--b);color:#fff;padding:10px 12px 8px;box-shadow:0 2px 6px #0002}
+.top{display:flex;align-items:center;justify-content:space-between}.brand{font-weight:700;font-size:17px}
+.sync{background:#ffffff22;border:0;color:#fff;border-radius:20px;padding:4px 10px;font-size:12px;cursor:pointer}
+.datebar{display:flex;gap:6px;margin-top:8px}.datebar button{background:#ffffff22;border:0;color:#fff;border-radius:8px;padding:6px 12px;font-size:16px}
+.datebar input{flex:1;border:0;color:var(--ink);background:#fff;border-radius:8px;padding:6px 8px;font-weight:600;min-width:0}
+main{padding:12px 12px 90px;max-width:720px;margin:0 auto}.tab{display:none}.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;gap:10px;align-items:center;margin:8px 0}.row label{flex:1;font-size:14px;color:var(--mut)}
+.row input,.row select{width:48%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;text-align:right;font-weight:600}
+.row select{text-align:left}
+.inp{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+textarea.inp{min-height:110px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qb{border:1px solid var(--line);background:var(--b2);border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600;cursor:pointer}
+.qb span{display:block;font-size:20px}
+.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--b);color:#fff;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--b2);color:var(--b)}.btn.red{background:#fdecea;color:var(--bad)}.btn.green{background:#1fa855}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.list .it{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.list .it:first-child{border-top:0}.it .ic{font-size:20px}.it .tx{flex:1;min-width:0}.it .q{font-weight:700;white-space:nowrap}
+.it small{color:var(--mut);display:block}.it .acts button{border:0;background:none;font-size:17px;padding:4px 6px;cursor:pointer}
+.calc td{padding:5px 0;border-bottom:1px dashed var(--line)}.calc td:last-child{text-align:right;font-weight:700}
+.calc tr.tot td{border-top:2px solid var(--ink);border-bottom:0;font-size:16px}
+.warn{background:#fff6e5;border:1px solid #f3d69b;color:#7a4b00;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}
+.warn.bad{background:#fdecea;border-color:#f5b5b0;color:#8e1b1b}.warn.ok{background:#e7f6ed;border-color:#a8dcbc;color:#145c33}
+pre.msg{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:0 0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 11px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--b);color:#fff;border-color:var(--b)}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#dde5ee;cursor:pointer}
+.ph img{width:100%;height:100%;object-fit:cover}.ph b{position:absolute;left:4px;bottom:4px;background:#000a;color:#fff;font-size:10px;padding:2px 6px;border-radius:8px}
+.ph i{position:absolute;right:4px;top:4px;background:#c77700;color:#fff;font-size:10px;padding:1px 5px;border-radius:8px;font-style:normal}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom button{flex:1;border:0;background:none;padding:8px 0 9px;font-size:11px;color:var(--mut);cursor:pointer}
+nav.bottom button span{display:block;font-size:20px}nav.bottom button.on{color:var(--b);font-weight:700}
+.ov{position:fixed;inset:0;background:#0008;z-index:20;display:none;align-items:flex-end;justify-content:center}
+.ov.show{display:flex}.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px;max-height:92vh;overflow:auto}
+.sheet h3{margin:0 0 8px}.viewer{background:#000;align-items:center}.viewer img{max-width:100%;max-height:78vh}
+.vbar{position:absolute;left:0;right:0;bottom:0;padding:12px;color:#fff;background:#000c;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#17212b;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:30;display:none;max-width:90%}
+.banner{background:#fff6e5;border:1px solid #f3d69b;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:12px}
+.mut{color:var(--mut);font-size:13px}.pos{color:var(--ok)}.neg{color:var(--bad)}
+.hist .it{cursor:pointer}.tag{font-size:11px;padding:1px 7px;border-radius:8px;background:#e7f6ed;color:var(--ok);margin-left:4px}.tag.b{background:#fdecea;color:var(--bad)}
+.calcl{font:13px ui-monospace,Menlo,monospace;background:#f8fafc;border-radius:8px;padding:6px 8px;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="brand">❄️ Cold Room Stock Ledger</div><button class="sync" id="syncBtn">● Device only</button></div>
+  <div class="datebar"><button id="prevDay">‹</button><input type="date" id="dateIn"><button id="nextDay">›</button><button id="todayBtn" style="font-size:13px">Today</button></div>
+</header>
+
+<main>
+<div id="banner"></div>
+
+<!-- ================= DAY ================= -->
+<section class="tab active" id="tab-day">
+  <div class="card">
+    <h3>Cold Room Count <span class="mut" id="dayLbl"></span></h3>
+    <div class="row"><label>Yesterday's Closing<br><small id="yestSrc"></small></label><input id="f_prev" inputmode="decimal" placeholder="auto"></div>
+    <div class="row"><label>Today's Opening Stock (KG)</label><input id="f_opening" inputmode="decimal" placeholder="enter"></div>
+    <div class="row"><label>Final Closing – counted (KG)<br><small>leave empty to use calculated balance</small></label><input id="f_closing" inputmode="decimal" placeholder="count later"></div>
+    <div class="row"><label>Remark</label><input id="f_remark" style="text-align:left;font-weight:400" placeholder="Smooth Operation"></div>
+  </div>
+
+  <div class="card">
+    <h3>Add Movement</h3>
+    <div class="grid" id="quick"></div>
+  </div>
+
+  <div class="card">
+    <h3>Entries <span class="mut" id="entCount"></span></h3>
+    <div class="list" id="entList"></div>
+  </div>
+
+  <div class="card">
+    <h3>Calculation</h3>
+    <div id="warns"></div>
+    <table class="calc" style="width:100%;border-collapse:collapse" id="calcTbl"></table>
+  </div>
+</section>
+
+<!-- ================= REPORT ================= -->
+<section class="tab" id="tab-report">
+  <div class="card">
+    <h3>Group Message</h3>
+    <div id="rWarns"></div>
+    <pre class="msg" id="msg"></pre>
+    <div class="btns">
+      <button class="btn" id="copyBtn">📋 Copy</button>
+      <button class="btn green" id="waBtn">WhatsApp</button>
+      <button class="btn sec" id="shareBtn">Share</button>
+      <button class="btn sec" id="txtBtn">⬇ .txt</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Options</h3>
+    <label class="row"><span style="flex:1">Show porter packets in message</span><input type="checkbox" id="optPk" style="width:auto"></label>
+    <label class="row"><span style="flex:1">Show entry notes in message</span><input type="checkbox" id="optNotes" style="width:auto"></label>
+    <label class="row"><span style="flex:1">Show pending mixing of previous days</span><input type="checkbox" id="optPend" style="width:auto" checked></label>
+  </div>
+</section>
+
+<!-- ================= PHOTOS ================= -->
+<section class="tab" id="tab-photos">
+  <div class="card">
+    <h3>Add Photos</h3>
+    <div class="chips" id="catChips"></div>
+    <input class="inp" id="capIn" placeholder="Caption (optional) e.g. 3 packets torn">
+    <div class="btns" style="margin-top:8px">
+      <label class="btn">📷 Camera<input type="file" accept="image/*" capture="environment" id="camIn" hidden></label>
+      <label class="btn sec">🖼 Gallery<input type="file" accept="image/*" multiple id="galIn" hidden></label>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Photos <span class="mut" id="phCount"></span></h3>
+    <div class="chips" id="phFilter"></div>
+    <div id="phWrap"></div>
+  </div>
+</section>
+
+<!-- ================= NOTES ================= -->
+<section class="tab" id="tab-notes">
+  <div class="card">
+    <h3>Quick Calculator</h3>
+    <input class="inp" id="qcIn" inputmode="text" placeholder="e.g. 1440-550-45+20-5" style="font:16px ui-monospace,monospace">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <b id="qcOut" style="font-size:20px">= 0</b><button class="btn sec" id="qcAdd">Add to notes</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Notes for this date <span class="mut" id="noteSaved"></span></h3>
+    <textarea class="inp" id="notesIn" placeholder="Rough counts, things to check later…&#10;Lines with sums are calculated automatically, e.g.&#10;rack A 120+85+40"></textarea>
+    <div id="noteCalc"></div>
+  </div>
+</section>
+
+<!-- ================= MORE ================= -->
+<section class="tab" id="tab-more">
+  <div class="card">
+    <h3>Pending Mixing <span class="mut" id="pendTot"></span></h3>
+    <div class="list" id="pendList"></div>
+  </div>
+  <div class="card">
+    <h3>History</h3>
+    <div class="list hist" id="histList"></div>
+  </div>
+  <div class="card">
+    <h3>Download Report</h3>
+    <div class="row"><label>From</label><input type="date" id="exFrom"></div>
+    <div class="row"><label>To</label><input type="date" id="exTo"></div>
+    <div class="btns"><button class="btn" id="exSum">⬇ Daily Summary (Excel CSV)</button><button class="btn sec" id="exEnt">⬇ All Entries (CSV)</button><button class="btn sec" id="exMsg">⬇ Messages (.txt)</button></div>
+  </div>
+  <div class="card">
+    <h3>Google Sheet Connection</h3>
+    <div id="gasInfo" class="mut" style="margin-bottom:6px"></div>
+    <div id="urlRow"><label class="mut">Apps Script Web App URL</label><input class="inp" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
+    <label class="mut" style="display:block;margin-top:8px">PIN (SECRET_KEY in Code.gs)</label><input class="inp" id="cfgKey" type="password" inputmode="numeric">
+    <div class="row"><label>Porter packet size (KG)</label><input id="cfgPk" inputmode="decimal"></div>
+    <div class="btns"><button class="btn" id="cfgSave">Save &amp; Connect</button><button class="btn sec" id="syncNow">⟳ Sync now</button></div>
+    <p class="mut" id="lastSync"></p>
+  </div>
+</section>
+</main>
+
+<nav class="bottom">
+  <button data-tab="day" class="on"><span>📦</span>Stock</button>
+  <button data-tab="report"><span>📝</span>Message</button>
+  <button data-tab="photos"><span>📷</span>Photos</button>
+  <button data-tab="notes"><span>🗒</span>Notes</button>
+  <button data-tab="more"><span>☰</span>More</button>
+</nav>
+
+<!-- entry form -->
+<div class="ov" id="ovEntry"><div class="sheet">
+  <h3 id="eTitle">Add</h3>
+  <div class="row"><label>Type</label><select id="eType"></select></div>
+  <div class="row" id="ePkRow"><label>Packets (<span id="ePkSz">5</span> KG each)</label><input id="ePk" inputmode="numeric"></div>
+  <div class="row" id="eSignRow"><label>Stock effect</label><select id="eSign"><option value="-">− Less from stock</option><option value="+">+ Add to stock</option></select></div>
+  <div class="row"><label>Quantity (KG)<br><small>you can type 50+30</small></label><input id="eQty" inputmode="decimal"></div>
+  <div id="eMixRows">
+    <div class="row"><label>Stock from date<br><small>if mixing previous days' stock</small></label><input type="date" id="eRef"></div>
+    <div class="row"><label>Status</label><select id="eStatus"><option value="done">Mixed (done)</option><option value="pending">Kept aside – pending</option></select></div>
+  </div>
+  <div class="row" style="display:block"><label>Note</label><input class="inp" id="eNote" placeholder="vehicle no / bill no / reason"></div>
+  <div id="eWarn"></div>
+  <div class="btns" style="margin-top:10px"><button class="btn" id="eSave" style="flex:1">Save</button><button class="btn sec" id="eCancel">Cancel</button><button class="btn red" id="eDel">Delete</button></div>
+</div></div>
+
+<!-- confirm -->
+<div class="ov" id="ovConfirm" style="align-items:center"><div class="sheet" style="border-radius:16px;margin:16px">
+  <p id="cMsg" style="margin-top:0;white-space:pre-line"></p>
+  <div class="btns"><button class="btn" id="cYes" style="flex:1">Yes</button><button class="btn sec" id="cNo" style="flex:1">No</button></div>
+</div></div>
+
+<!-- photo viewer -->
+<div class="ov viewer" id="ovView">
+  <img id="vImg" alt="">
+  <div class="vbar"><div><b id="vCat"></b><div id="vCap" style="font-size:13px"></div></div>
+    <div class="btns"><button class="btn red" id="vDel">Delete</button><button class="btn sec" id="vClose">Close</button></div></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= config & state ================= */
+const GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const TYPES = {
+  VEHICLE:{label:'Vehicle Loaded',icon:'🚚',sign:-1},
+  PORTER:{label:'Porter Loaded',icon:'🛵',sign:-1},
+  RETURN:{label:'Vehicle Return',icon:'↩️',sign:1},
+  MIXING:{label:'Mixing',icon:'🌀',sign:-1},
+  DAMAGE:{label:'Damage',icon:'⚠️',sign:-1},
+  OTHERS:{label:'Others',icon:'➕',sign:0},
+  BILL:{label:'Purchase Bill',icon:'🧾',sign:0}
+};
+const CATS = ['Mixing','Damage','Vehicle','Porter','Bill','Cold Room','Other'];
+const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Phone storage full!')}}};
+let CFG = Object.assign({url:'',key:'',pk:5,optPk:false,optNotes:false,optPend:true}, LS.get('sl_cfg',{}));
+let S = LS.get('sl_state',{entries:{},days:{},images:{}});
+let OUT = LS.get('sl_out',[]);
+let CUR = todayStr(), CAT = 'Damage', PHF = 'date', syncing = false, lastErr = '';
+const $ = id => document.getElementById(id);
+const save = () => { LS.set('sl_state',S); LS.set('sl_out',OUT); };
+
+/* ================= helpers ================= */
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addDays(s,n){const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dmy(s){if(!s)return'';const[y,m,d]=s.split('-');return d+'-'+m+'-'+y.slice(2)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function has(v){return v!==undefined&&v!==null&&String(v).trim()!==''}
+function num(v){const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?0:n}
+function r3(x){return Math.round(x*1000)/1000}
+function fmt(n){return n==null?'—':Number(r3(n)).toLocaleString('en-IN',{maximumFractionDigits:3})}
+function kg(n){return fmt(n)+' KG'}
+function nil(n){return !n?'NIL':kg(n)}
+function signed(n){return (n>0?'+':n<0?'−':'')+fmt(Math.abs(n))}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function calcExpr(s){
+  s=String(s).replace(/,/g,'').replace(/[×xX]/g,'*').replace(/÷/g,'/').replace(/−/g,'-').trim();
+  if(!s||!/^[0-9+\-*/().\s]+$/.test(s))return null;
+  try{const v=Function('"use strict";return('+s+')')();return isFinite(v)?r3(v):null}catch(e){return null}
+}
+function toast(t,ms){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',ms||2200)}
+function confirmBox(msg){return new Promise(res=>{$('cMsg').textContent=msg;$('ovConfirm').classList.add('show');
+  $('cYes').onclick=()=>{$('ovConfirm').classList.remove('show');res(true)};$('cNo').onclick=()=>{$('ovConfirm').classList.remove('show');res(false)}})}
+
+/* ================= data mutations ================= */
+function applyOp(o){const t=S[o.table];const k=o.table==='days'?'date':'id';if(o.op==='upsert')t[o.row[k]]=o.row;else delete t[o.key]}
+function mutate(table,op,rowOrKey){
+  const o=op==='upsert'?{table,op,row:rowOrKey}:{table,op,key:rowOrKey};
+  applyOp(o);OUT.push(o);save();renderAll();scheduleSync();
+}
+function setDay(field,val){
+  const d=Object.assign({date:CUR},S.days[CUR]||{});d[field]=val;d.updatedAt=new Date().toISOString();
+  mutate('days','upsert',d);
+}
+function entriesOn(date){return Object.values(S.entries).filter(e=>e.date===date).sort((a,b)=>(a.createdAt||'').localeCompare(b.createdAt||''))}
+
+/* ================= calculation ================= */
+function dateHasData(dt){const d=S.days[dt];return (d&&(has(d.opening)||has(d.closing)||has(d.prevOverride)))||Object.values(S.entries).some(e=>e.date===dt)}
+function computeDay(dt,prevFinal,prevDate){
+  const d=S.days[dt]||{},es=entriesOn(dt);
+  const t={VEHICLE:0,PORTER:0,PK:0,RETURN:0,MIXING:0,DAMAGE:0,OTHERS:0,BILL:0};
+  es.forEach(e=>{const q=num(e.qty);if(e.type==='OTHERS')t.OTHERS+=e.sign==='+'?q:-q;else t[e.type]+=q;if(e.type==='PORTER')t.PK+=num(e.packets)});
+  const yest=has(d.prevOverride)?num(d.prevOverride):prevFinal;
+  const yestSrc=has(d.prevOverride)?'typed manually':prevDate?'from '+dmy(prevDate):'';
+  const opening=has(d.opening)?num(d.opening):null;
+  const purchase=opening!=null&&yest!=null?r3(opening-yest):null;
+  const balance=opening!=null?r3(opening-t.VEHICLE-t.PORTER+t.RETURN-t.MIXING-t.DAMAGE+t.OTHERS):null;
+  const closing=has(d.closing)?num(d.closing):null;
+  const final=closing!=null?closing:balance;
+  const countDiff=closing!=null&&balance!=null?r3(closing-balance):null;
+  const billDiff=purchase!=null?r3(t.BILL-purchase):null;
+  return {date:dt,d,es,t,yest,yestSrc,opening,purchase,balance,closing,final,countDiff,billDiff,remark:d.remark||''};
+}
+function computeAll(){
+  const set=new Set();Object.values(S.entries).forEach(e=>set.add(e.date));Object.keys(S.days).forEach(k=>{if(dateHasData(k))set.add(k)});
+  const out={};let pf=null,pd=null;
+  [...set].sort().forEach(dt=>{const r=computeDay(dt,pf,pd);out[dt]=r;if(r.final!=null){pf=r.final;pd=dt}});
+  return out;
+}
+function calcFor(dt){
+  const all=computeAll();if(all[dt])return all[dt];
+  let pf=null,pd=null;Object.keys(all).sort().forEach(k=>{if(k<dt&&all[k].final!=null){pf=all[k].final;pd=k}});
+  return computeDay(dt,pf,pd);
+}
+function pendingMixing(upto){return Object.values(S.entries).filter(e=>e.type==='MIXING'&&e.status==='pending'&&e.date<=upto).sort((a,b)=>a.date.localeCompare(b.date))}
+
+function warningsFor(c){
+  const w=[];
+  if(c.yest==null)w.push(['bad','Yesterday\'s closing is not known – type it in "Yesterday\'s Closing" (first day only).']);
+  if(c.opening==null)w.push(['bad','Enter Today\'s Opening Stock (cold room count).']);
+  if(c.purchase!=null&&c.purchase<0)w.push(['bad','Opening is '+kg(-c.purchase)+' LESS than yesterday\'s closing – recheck the count.']);
+  if(c.balance!=null&&c.balance<0)w.push(['bad','Stock balance is negative – check loaded quantities.']);
+  if(c.billDiff)w.push(['', 'Purchase bill differs from purchase/production by '+signed(c.billDiff)+' KG.']);
+  if(c.countDiff)w.push(['bad','Counted closing differs from calculated balance by '+signed(c.countDiff)+' KG ('+(c.countDiff<0?'SHORTAGE':'EXCESS')+').']);
+  if(c.closing==null&&c.balance!=null)w.push(['', 'Closing not counted yet – calculated balance '+kg(c.balance)+' is used.']);
+  const p=pendingMixing(c.date);if(p.length)w.push(['', 'Pending mixing: '+kg(p.reduce((a,e)=>a+num(e.qty),0))+' not yet mixed (see More).']);
+  if(!w.length)w.push(['ok','All figures tally ✔']);
+  return w;
+}
+
+/* ================= message ================= */
+function buildMessage(dt){
+  const c=calcFor(dt),t=c.t;let n=0;const L=[];
+  const notes=type=>CFG.optNotes?c.es.filter(e=>e.type===type&&e.note).map(e=>'   – '+fmt(num(e.qty))+' KG: '+e.note):[];
+  L.push('STOCK LEDGER – '+dmy(dt),'');
+  L.push((++n)+". Yesterday's Closing Stock: "+(c.yest!=null?kg(c.yest):'—'));
+  L.push((++n)+". Today's Opening Stock: "+(c.opening!=null?kg(c.opening):'—'),'');
+  L.push("Today's Purchase / Production:");
+  L.push(c.purchase!=null?fmt(c.opening)+' − '+fmt(c.yest)+' = '+kg(c.purchase):'—','');
+  L.push((++n)+". Today's Purchase / Production: "+(c.purchase!=null?kg(c.purchase):'—'));
+  L.push((++n)+'. Vehicle Loaded: '+nil(t.VEHICLE));L.push(...notes('VEHICLE'));
+  L.push((++n)+'. Porter Loaded: '+nil(t.PORTER)+(CFG.optPk&&t.PK?' ('+fmt(t.PK)+' packets)':''));L.push(...notes('PORTER'));
+  L.push((++n)+'. Vehicle Return: '+nil(t.RETURN));L.push(...notes('RETURN'));
+  L.push('','Stock Balance:');
+  if(c.balance!=null){
+    let f=fmt(c.opening);
+    if(t.VEHICLE)f+=' − '+fmt(t.VEHICLE);if(t.PORTER)f+=' − '+fmt(t.PORTER);if(t.RETURN)f+=' + '+fmt(t.RETURN);
+    if(t.MIXING)f+=' − '+fmt(t.MIXING);if(t.DAMAGE)f+=' − '+fmt(t.DAMAGE);if(t.OTHERS)f+=(t.OTHERS>0?' + ':' − ')+fmt(Math.abs(t.OTHERS));
+    L.push(f+' = '+kg(c.balance));
+  } else L.push('—');
+  L.push('','Separate Details:');
+  L.push((++n)+'. Mixing: '+nil(t.MIXING));
+  c.es.filter(e=>e.type==='MIXING'&&e.refDate&&e.refDate!==dt).forEach(e=>L.push('   – '+fmt(num(e.qty))+' KG from '+dmy(e.refDate)+' stock'+(e.status==='pending'?' (pending)':'')));
+  L.push(...notes('MIXING'));
+  L.push((++n)+'. Damage: '+nil(t.DAMAGE));L.push(...notes('DAMAGE'));
+  if(t.OTHERS){L.push((++n)+'. Others: '+signed(t.OTHERS)+' KG');c.es.filter(e=>e.type==='OTHERS').forEach(e=>L.push('   – '+(e.sign==='+'?'+':'−')+fmt(num(e.qty))+' KG'+(e.note?': '+e.note:'')))}
+  if(CFG.optPend){const p=pendingMixing(dt).filter(e=>e.date<dt);if(p.length){L.push('   Pending Mixing (previous days): '+kg(p.reduce((a,e)=>a+num(e.qty),0)));p.forEach(e=>L.push('   – '+dmy(e.date)+': '+kg(num(e.qty))))}}
+  L.push('');
+  L.push((++n)+'. Purchase Bill: '+nil(t.BILL));L.push(...notes('BILL'));
+  L.push((++n)+'. Difference: '+(c.billDiff?signed(c.billDiff)+' KG':'NIL'));
+  L.push('');
+  const auto=!c.billDiff&&!c.countDiff?'Smooth Operation':'';
+  L.push('Remark: '+(c.remark||auto||'—'));
+  if(c.countDiff){L.push('','Calculated Balance: '+kg(c.balance),'Counted Closing: '+kg(c.closing),'Count Difference: '+signed(c.countDiff)+' KG ('+(c.countDiff<0?'Shortage':'Excess')+')')}
+  L.push('','Final Closing Stock: '+(c.final!=null?kg(c.final):'—'));
+  return L.join('\n');
+}
+
+/* ================= render ================= */
+function renderAll(){renderDay();renderReport();renderPhotos();renderNotes();renderMore();renderSync()}
+function renderDay(){
+  const c=calcFor(CUR),d=S.days[CUR]||{};
+  $('dateIn').value=CUR;$('dayLbl').textContent=new Date(CUR+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+  const fill=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v??''};
+  fill('f_opening',d.opening);fill('f_closing',d.closing);fill('f_remark',d.remark);
+  fill('f_prev',has(d.prevOverride)?d.prevOverride:'');$('f_prev').placeholder=c.yest!=null&&!has(d.prevOverride)?fmt(c.yest):'enter';
+  $('yestSrc').textContent=c.yestSrc||'no previous day – type it';
+  $('entCount').textContent=c.es.length+' item'+(c.es.length===1?'':'s');
+  $('entList').innerHTML=c.es.length?c.es.map(e=>{const T=TYPES[e.type]||{};
+    const sub=[e.type==='PORTER'&&has(e.packets)?fmt(num(e.packets))+' packets':'',e.type==='MIXING'&&e.refDate&&e.refDate!==e.date?'stock of '+dmy(e.refDate):'',e.type==='MIXING'&&e.status==='pending'?'⏳ pending':'',e.note].filter(Boolean).join(' · ');
+    const sg=e.type==='OTHERS'?(e.sign==='+'?'+':'−'):T.sign>0?'+':T.sign<0?'−':'';
+    return `<div class="it"><div class="ic">${T.icon||''}</div><div class="tx"><b>${T.label||e.type}</b><small>${esc(sub)}</small></div><div class="q ${sg==='+'?'pos':sg==='−'?'neg':''}">${sg}${fmt(num(e.qty))} KG</div><div class="acts"><button onclick="openEntry(null,'${e.id}')">✏️</button><button onclick="delEntry('${e.id}')">🗑</button></div></div>`}).join(''):'<p class="mut">No entries yet. Tap a button above – any order is fine.</p>';
+  $('warns').innerHTML=warningsFor(c).map(w=>`<div class="warn ${w[0]}">${esc(w[1])}</div>`).join('');
+  const t=c.t,R=(a,b,cl)=>`<tr class="${cl||''}"><td>${a}</td><td>${b}</td></tr>`;
+  $('calcTbl').innerHTML=R("Yesterday's Closing",fmt(c.yest))+R("Today's Opening",fmt(c.opening))+R('Purchase / Production',fmt(c.purchase))
+   +R('− Vehicle Loaded',fmt(t.VEHICLE))+R('− Porter Loaded'+(t.PK?' ('+fmt(t.PK)+' pk)':''),fmt(t.PORTER))+R('+ Vehicle Return',fmt(t.RETURN))
+   +R('− Mixing',fmt(t.MIXING))+R('− Damage',fmt(t.DAMAGE))+(t.OTHERS?R('± Others',signed(t.OTHERS)):'')
+   +R('Stock Balance',kg(c.balance),'tot')+R('Purchase Bill',fmt(t.BILL))+R('Bill Difference',c.billDiff?signed(c.billDiff):'NIL')
+   +R('Counted Closing',c.closing!=null?fmt(c.closing):'not counted')+(c.countDiff?R('Count Difference',signed(c.countDiff)):'')
+   +R('Final Closing',kg(c.final),'tot');
+}
+function renderReport(){
+  $('msg').textContent=buildMessage(CUR);
+  $('rWarns').innerHTML=warningsFor(calcFor(CUR)).filter(w=>w[0]==='bad').map(w=>`<div class="warn bad">${esc(w[1])}</div>`).join('');
+  $('optPk').checked=CFG.optPk;$('optNotes').checked=CFG.optNotes;$('optPend').checked=CFG.optPend;
+}
+const thumbCache={};
+function imgSrc(im,big){
+  if(im.fileId)return 'https://drive.google.com/thumbnail?id='+im.fileId+'&sz='+(big?'w1600':'w400');
+  if(im.url)return im.url;
+  return thumbCache[im.id]||'';
+}
+function renderPhotos(){
+  $('catChips').innerHTML=CATS.map(c=>`<span class="chip ${c===CAT?'on':''}" onclick="CAT='${c}';renderPhotos()">${c}</span>`).join('');
+  const F=[['date','This date'],['all','All dates'],...CATS.map(c=>[c,c])];
+  $('phFilter').innerHTML=F.map(f=>`<span class="chip ${f[0]===PHF?'on':''}" onclick="PHF='${f[0]}';renderPhotos()">${f[1]}</span>`).join('');
+  let list=Object.values(S.images);
+  if(PHF==='date')list=list.filter(i=>i.date===CUR);else if(PHF!=='all')list=list.filter(i=>i.category===PHF);
+  list.sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||'').localeCompare(a.createdAt||''));
+  $('phCount').textContent=list.length;
+  const groups={};list.forEach(i=>(groups[i.date]=groups[i.date]||[]).push(i));
+  $('phWrap').innerHTML=list.length?Object.keys(groups).sort().reverse().map(dt=>`<div class="mut" style="margin:8px 0 4px;font-weight:600">${dmy(dt)}</div><div class="photos">`+groups[dt].map(i=>`<div class="ph" onclick="viewImg('${i.id}')"><img loading="lazy" data-id="${i.id}" src="${imgSrc(i)}" alt=""><b>${esc(i.category)}</b>${i.pending?'<i>not synced</i>':''}</div>`).join('')+'</div>').join(''):'<p class="mut">No photos.</p>';
+  list.filter(i=>i.pending&&!thumbCache[i.id]).forEach(async i=>{const u=await idb.get(i.id);if(u){thumbCache[i.id]=u;const el=document.querySelector(`img[data-id="${i.id}"]`);if(el)el.src=u}});
+}
+function renderNotes(){
+  const d=S.days[CUR]||{};if(document.activeElement!==$('notesIn'))$('notesIn').value=d.notes||'';
+  renderNoteCalc();
+}
+function renderNoteCalc(){
+  const lines=$('notesIn').value.split('\n');const out=[];
+  lines.forEach(l=>{const m=l.match(/([0-9][0-9.,\s+\-*/×x÷()−]*[0-9)])\s*$/);if(m&&/[+\-*/×x÷−]/.test(m[1])){const v=calcExpr(m[1]);if(v!=null)out.push(esc(l.trim())+'  <b>= '+fmt(v)+'</b>')}});
+  $('noteCalc').innerHTML=out.length?'<div class="calcl">'+out.join('<br>')+'</div>':'';
+}
+function renderMore(){
+  const p=pendingMixing('9999-12-31');
+  $('pendTot').textContent=p.length?kg(p.reduce((a,e)=>a+num(e.qty),0)):'';
+  $('pendList').innerHTML=p.length?p.map(e=>`<div class="it"><div class="ic">🌀</div><div class="tx"><b>${dmy(e.date)}</b><small>${esc([e.refDate&&e.refDate!==e.date?'stock of '+dmy(e.refDate):'',e.note].filter(Boolean).join(' · '))}</small></div><div class="q">${kg(num(e.qty))}</div><button class="btn sec" onclick="markMixed('${e.id}')">Mixed ✔</button></div>`).join(''):'<p class="mut">Nothing pending.</p>';
+  const all=computeAll();const ds=Object.keys(all).sort().reverse();
+  $('histList').innerHTML=ds.length?ds.slice(0,60).map(dt=>{const c=all[dt];
+    const tags=(c.countDiff?`<span class="tag b">count ${signed(c.countDiff)}</span>`:'')+(c.billDiff?`<span class="tag b">bill ${signed(c.billDiff)}</span>`:'')+(c.opening==null?'<span class="tag b">no opening</span>':'')+(!c.countDiff&&!c.billDiff&&c.opening!=null?'<span class="tag">OK</span>':'');
+    return `<div class="it" onclick="goDate('${dt}')"><div class="tx"><b>${dmy(dt)}</b>${tags}<small>Open ${fmt(c.opening)} · Bal ${fmt(c.balance)}</small></div><div class="q">${kg(c.final)}</div></div>`}).join(''):'<p class="mut">No history yet.</p>';
+  if(!$('exFrom').value){$('exFrom').value=CUR.slice(0,8)+'01';$('exTo').value=CUR}
+  $('gasInfo').textContent=GAS?'✅ Opened from your Google Apps Script link – the Sheet is connected directly. Just enter the PIN.':'Paste the Web App URL from Apps Script (Deploy ▸ Manage deployments).';
+  $('urlRow').style.display=GAS?'none':'block';
+  if(document.activeElement!==$('cfgUrl'))$('cfgUrl').value=CFG.url;if(document.activeElement!==$('cfgKey'))$('cfgKey').value=CFG.key;$('cfgPk').value=CFG.pk;
+}
+function renderSync(){
+  const b=$('syncBtn'),conn=GAS||CFG.url;
+  const pend=OUT.length+Object.values(S.images).filter(i=>i.pending).length;
+  if(!conn){b.textContent='● Device only';b.style.background='#ffffff22'}
+  else if(syncing)b.textContent='⟳ Syncing…';
+  else if(lastErr){b.textContent='⚠ Not synced ('+pend+')';b.style.background='#c62828'}
+  else if(pend){b.textContent='● '+pend+' to sync';b.style.background='#c77700'}
+  else{b.textContent='✔ Synced';b.style.background='#1a8a4a'}
+  $('banner').innerHTML=!conn?'<div class="banner">Saving on this phone only. Connect your Google Sheet in <b>More ▸ Google Sheet Connection</b> so data is safe and shared.</div>':(conn&&!CFG.key?'<div class="banner">Enter your PIN in <b>More ▸ Google Sheet Connection</b> to sync.</div>':'');
+  const ls=LS.get('sl_last',0);$('lastSync').textContent=ls?'Last synced: '+new Date(ls).toLocaleString('en-IN'):'';
+}
+
+/* ================= entry form ================= */
+let EDIT=null;
+function openEntry(type,id){
+  EDIT=id?S.entries[id]:null;const e=EDIT||{type,qty:'',packets:'',sign:'-',refDate:'',status:'done',note:''};
+  $('eTitle').textContent=(EDIT?'Edit':'Add')+' – '+dmy(EDIT?EDIT.date:CUR);
+  $('eType').innerHTML=Object.keys(TYPES).map(k=>`<option value="${k}">${TYPES[k].icon} ${TYPES[k].label}</option>`).join('');
+  $('eType').value=e.type;$('eQty').value=e.qty;$('ePk').value=e.packets||'';$('eSign').value=e.sign||'-';
+  $('eRef').value=e.refDate||'';$('eStatus').value=e.status||'done';$('eNote').value=e.note||'';$('ePkSz').textContent=CFG.pk;
+  $('eDel').style.display=EDIT?'':'none';$('eWarn').innerHTML='';formVis();$('ovEntry').classList.add('show');
+  setTimeout(()=>($('eType').value==='PORTER'?$('ePk'):$('eQty')).focus(),80);
+}
+function formVis(){const t=$('eType').value;$('ePkRow').style.display=t==='PORTER'?'':'none';$('eSignRow').style.display=t==='OTHERS'?'':'none';$('eMixRows').style.display=t==='MIXING'?'':'none'}
+$('eType').onchange=formVis;
+$('ePk').oninput=()=>{const p=calcExpr($('ePk').value);if(p!=null)$('eQty').value=r3(p*num(CFG.pk))};
+$('eCancel').onclick=()=>$('ovEntry').classList.remove('show');
+$('eSave').onclick=async()=>{
+  const type=$('eType').value,q=calcExpr($('eQty').value);
+  if(q==null||q<=0){$('eWarn').innerHTML='<div class="warn bad">Enter a valid quantity in KG.</div>';return}
+  const pk=type==='PORTER'&&has($('ePk').value)?calcExpr($('ePk').value):'';
+  if(type==='PORTER'&&pk&&r3(pk*num(CFG.pk))!==q&&!(await confirmBox(`Packets × ${CFG.pk} = ${fmt(pk*num(CFG.pk))} KG but quantity is ${fmt(q)} KG.\nSave anyway?`)))return;
+  const date=EDIT?EDIT.date:CUR;
+  if(!EDIT&&entriesOn(date).some(e=>e.type===type&&num(e.qty)===q)&&!(await confirmBox(`${TYPES[type].label} ${fmt(q)} KG is already entered for ${dmy(date)}.\nAdd it again?`)))return;
+  const c=calcFor(date);if(c.opening!=null&&TYPES[type].sign<0&&q>c.opening&&!(await confirmBox(`${fmt(q)} KG is more than the opening stock (${fmt(c.opening)} KG). Is it correct?`)))return;
+  const now=new Date().toISOString();
+  const row=Object.assign({},EDIT||{id:uid(),date,createdAt:now},{type,qty:String(q),packets:pk===''||pk==null?'':String(pk),sign:type==='OTHERS'?$('eSign').value:'',
+    refDate:type==='MIXING'?$('eRef').value:'',status:type==='MIXING'?$('eStatus').value:'',doneDate:type==='MIXING'&&$('eStatus').value==='done'?(EDIT&&EDIT.doneDate||date):'',note:$('eNote').value.trim(),updatedAt:now});
+  $('ovEntry').classList.remove('show');mutate('entries','upsert',row);toast(EDIT?'Updated ✔':'Saved ✔');
+};
+$('eDel').onclick=()=>{if(EDIT){$('ovEntry').classList.remove('show');delEntry(EDIT.id)}};
+async function delEntry(id){const e=S.entries[id];if(!e)return;
+  if(await confirmBox(`Delete ${TYPES[e.type].label} ${fmt(num(e.qty))} KG (${dmy(e.date)})?`)){mutate('entries','delete',id);toast('Deleted')}}
+async function markMixed(id){const e=S.entries[id];if(!e)return;
+  if(await confirmBox(`Mark ${fmt(num(e.qty))} KG (${dmy(e.date)}) as mixed on ${dmy(CUR)}?`))mutate('entries','upsert',Object.assign({},e,{status:'done',doneDate:CUR,updatedAt:new Date().toISOString()}))}
+
+/* ================= day fields ================= */
+function bindNum(id,field){$(id).addEventListener('change',async()=>{const raw=$(id).value.trim();
+  if(raw===''){setDay(field,'');return}const v=calcExpr(raw);if(v==null||v<0){toast('Invalid number');renderDay();return}
+  if(field==='opening'){const c=calcFor(CUR);if(c.yest!=null&&v<c.yest&&!(await confirmBox(`Opening ${fmt(v)} KG is less than yesterday's closing ${fmt(c.yest)} KG.\nIs the count correct?`))){renderDay();return}}
+  setDay(field,String(v));toast('Saved ✔')})}
+bindNum('f_opening','opening');bindNum('f_closing','closing');bindNum('f_prev','prevOverride');
+$('f_remark').addEventListener('change',()=>setDay('remark',$('f_remark').value.trim()));
+let nT;$('notesIn').addEventListener('input',()=>{renderNoteCalc();$('noteSaved').textContent='typing…';clearTimeout(nT);nT=setTimeout(()=>{setDay('notes',$('notesIn').value);$('noteSaved').textContent='saved ✔'},900)});
+$('qcIn').oninput=()=>{const v=calcExpr($('qcIn').value);$('qcOut').textContent=v==null?'= ?':'= '+fmt(v)};
+$('qcAdd').onclick=()=>{const v=calcExpr($('qcIn').value);if(v==null)return;const t=$('notesIn').value;$('notesIn').value=(t?t.replace(/\s*$/,'')+'\n':'')+$('qcIn').value+' = '+fmt(v);setDay('notes',$('notesIn').value);$('qcIn').value='';$('qcOut').textContent='= 0';toast('Added to notes')};
+
+/* ================= report actions ================= */
+function copyText(t){
+  const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?'Copied ✔ – paste in the group':'Long-press the message to copy')};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(()=>toast('Copied ✔ – paste in the group'),fb);else fb();
+}
+function download(name,text,mime){
+  const blob=new Blob([text],{type:mime||'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+$('copyBtn').onclick=()=>copyText(buildMessage(CUR));
+$('waBtn').onclick=()=>{const u='https://wa.me/?text='+encodeURIComponent(buildMessage(CUR));const w=window.open(u,'_blank');if(!w)location.href=u};
+$('shareBtn').onclick=()=>{const t=buildMessage(CUR);if(navigator.share)navigator.share({text:t}).catch(()=>{});else copyText(t)};
+$('txtBtn').onclick=()=>download('Stock Ledger '+dmy(CUR)+'.txt',buildMessage(CUR));
+['optPk','optNotes','optPend'].forEach(k=>$(k).onchange=()=>{CFG[k]=$(k).checked;LS.set('sl_cfg',CFG);renderReport()});
+
+/* ================= export ================= */
+function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
+function summaryRows(from,to){
+  const all=computeAll();return Object.keys(all).sort().filter(d=>(!from||d>=from)&&(!to||d<=to)).map(d=>{const c=all[d],t=c.t;
+    return [dmy(d),c.yest,c.opening,c.purchase,t.VEHICLE,t.PORTER,t.PK||'',t.RETURN,t.MIXING,t.DAMAGE,t.OTHERS,c.balance,t.BILL,c.billDiff,c.closing,c.countDiff,c.final,c.remark].map(v=>v==null?'':v)});
+}
+$('exSum').onclick=()=>{const f=$('exFrom').value,t=$('exTo').value;
+  download(`Stock Summary ${dmy(f)} to ${dmy(t)}.csv`,csv([['Date','Yesterday Closing','Opening','Purchase / Production','Vehicle Loaded','Porter Loaded','Porter Packets','Vehicle Return','Mixing','Damage','Others','Stock Balance','Purchase Bill','Bill Difference','Counted Closing','Count Difference','Final Closing','Remark'],...summaryRows(f,t)]),'text/csv;charset=utf-8')};
+$('exEnt').onclick=()=>{const f=$('exFrom').value,t=$('exTo').value;
+  const rows=Object.values(S.entries).filter(e=>e.date>=f&&e.date<=t).sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||'').localeCompare(b.createdAt||''))
+   .map(e=>[dmy(e.date),TYPES[e.type]?.label||e.type,e.type==='OTHERS'&&e.sign==='-'?-num(e.qty):num(e.qty),e.packets,e.refDate?dmy(e.refDate):'',e.status,e.doneDate?dmy(e.doneDate):'',e.note]);
+  download(`Stock Entries ${dmy(f)} to ${dmy(t)}.csv`,csv([['Date','Type','KG','Packets','Stock From Date','Mixing Status','Mixed On','Note'],...rows]),'text/csv;charset=utf-8')};
+$('exMsg').onclick=()=>{const f=$('exFrom').value,t=$('exTo').value;const ds=Object.keys(computeAll()).sort().filter(d=>d>=f&&d<=t);
+  download(`Stock Messages ${dmy(f)} to ${dmy(t)}.txt`,ds.map(buildMessage).join('\n\n==============================\n\n'))};
+
+/* ================= photos ================= */
+const idb={_db:null,
+  db(){return this._db||(this._db=new Promise((res,rej)=>{const r=indexedDB.open('stockledger',1);r.onupgradeneeded=()=>r.result.createObjectStore('imgs');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async run(mode,fn){const db=await this.db();return new Promise((res,rej)=>{const tx=db.transaction('imgs',mode);const rq=fn(tx.objectStore('imgs'));tx.oncomplete=()=>res(rq&&rq.result);tx.onerror=()=>rej(tx.error)})},
+  get(k){return this.run('readonly',s=>s.get(k)).catch(()=>null)},set(k,v){return this.run('readwrite',s=>s.put(v,k))},del(k){return this.run('readwrite',s=>s.delete(k)).catch(()=>{})}};
+function compress(file,label){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const fs=Math.max(16,Math.round(c.width/32));x.font='bold '+fs+'px sans-serif';
+    const w=x.measureText(label).width;x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,c.height-fs*1.8,w+fs,fs*1.8);x.fillStyle='#fff';x.fillText(label,fs/2,c.height-fs*0.55);
+    URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.72))};img.onerror=()=>rej(new Error('Cannot read image'));img.src=u})}
+async function addPhotos(files){
+  for(const f of files){try{
+    const id=uid(),dataUrl=await compress(f,dmy(CUR)+' · '+CAT+($('capIn').value?' · '+$('capIn').value:''));
+    await idb.set(id,dataUrl);thumbCache[id]=dataUrl;
+    S.images[id]={id,date:CUR,category:CAT,caption:$('capIn').value.trim(),createdAt:new Date().toISOString(),pending:true};
+  }catch(e){toast('Photo failed: '+e.message)}}
+  save();$('capIn').value='';PHF='date';renderPhotos();renderSync();toast('Photo saved ✔');scheduleSync();
+}
+$('camIn').onchange=e=>{addPhotos([...e.target.files]);e.target.value=''};
+$('galIn').onchange=e=>{addPhotos([...e.target.files]);e.target.value=''};
+let VIEW=null;
+function viewImg(id){VIEW=S.images[id];if(!VIEW)return;$('vImg').src=imgSrc(VIEW,true);$('vCat').textContent=dmy(VIEW.date)+' · '+VIEW.category;$('vCap').textContent=VIEW.caption||'';$('ovView').classList.add('show')}
+$('vClose').onclick=()=>$('ovView').classList.remove('show');
+$('vDel').onclick=async()=>{if(!VIEW||!(await confirmBox('Delete this photo?')))return;const id=VIEW.id;$('ovView').classList.remove('show');
+  if(S.images[id].pending){delete S.images[id];await idb.del(id);save();renderAll()}else mutate('images','delete',id);toast('Photo deleted')};
+
+/* ================= sync ================= */
+function api(payload){
+  const body=JSON.stringify(Object.assign({},payload,{key:CFG.key}));
+  if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(s=>{const j=JSON.parse(s);j.ok?res(j):rej(new Error(j.error))}).withFailureHandler(e=>rej(e)).handle(body));
+  return fetch(CFG.url,{method:'POST',body}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'Server error');return j});
+}
+let sT;function scheduleSync(){clearTimeout(sT);sT=setTimeout(sync,1500)}
+async function sync(manual){
+  if(!(GAS||CFG.url)||!CFG.key){renderSync();if(manual)toast('Set PIN / URL first');return}
+  if(syncing)return;syncing=true;renderSync();
+  try{
+    for(const im of Object.values(S.images).filter(i=>i.pending)){
+      const dataUrl=await idb.get(im.id);if(!dataUrl){delete S.images[im.id];continue}
+      const j=await api({action:'uploadImage',image:Object.assign({},im,{dataUrl})});
+      if(S.images[im.id]){S.images[im.id]=j.image}else{OUT.push({table:'images',op:'delete',key:im.id})}
+      thumbCache[im.id]=dataUrl;await idb.del(im.id);save();
+    }
+    if(OUT.length){const ops=OUT.slice();await api({action:'push',ops,summary:summaryRows()});OUT.splice(0,ops.length);save()}
+    const j=await api({action:'pull'});
+    const pend=Object.values(S.images).filter(i=>i.pending);
+    const N={entries:{},days:{},images:{}};
+    (j.data.entries||[]).forEach(r=>N.entries[r.id]=r);(j.data.days||[]).forEach(r=>N.days[r.date]=r);(j.data.images||[]).forEach(r=>N.images[r.id]=r);
+    pend.forEach(i=>N.images[i.id]=i);S=N;OUT.forEach(applyOp);save();
+    lastErr='';LS.set('sl_last',Date.now());if(manual)toast('Synced ✔');
+  }catch(e){lastErr=String(e.message||e);if(manual||/PIN/.test(lastErr))toast('Sync failed: '+lastErr,4000)}
+  finally{syncing=false;renderAll()}
+}
+$('syncBtn').onclick=()=>sync(true);$('syncNow').onclick=()=>sync(true);
+$('cfgSave').onclick=()=>{CFG.url=$('cfgUrl').value.trim();CFG.key=$('cfgKey').value.trim();const p=num($('cfgPk').value);CFG.pk=p>0?p:5;LS.set('sl_cfg',CFG);toast('Saved');sync(true)};
+window.addEventListener('online',()=>sync());
+setInterval(()=>{if(OUT.length||Object.values(S.images).some(i=>i.pending))sync()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+
+/* ================= nav ================= */
+function goDate(d){CUR=d;renderAll();showTab('day')}
+function showTab(t){document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('active',s.id==='tab-'+t));document.querySelectorAll('nav.bottom button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));window.scrollTo(0,0)}
+document.querySelectorAll('nav.bottom button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('dateIn').onchange=()=>{if($('dateIn').value){CUR=$('dateIn').value;renderAll()}};
+$('prevDay').onclick=()=>{CUR=addDays(CUR,-1);renderAll()};$('nextDay').onclick=()=>{CUR=addDays(CUR,1);renderAll()};$('todayBtn').onclick=()=>{CUR=todayStr();renderAll()};
+$('quick').innerHTML=Object.keys(TYPES).map(k=>`<button class="qb" onclick="openEntry('${k}')"><span>${TYPES[k].icon}</span>${TYPES[k].label}</button>`).join('')+`<button class="qb" onclick="showTab('photos')"><span>📷</span>Photo</button>`;
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&o.id!=='ovConfirm')o.classList.remove('show')}));
+
+if(!GAS&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+renderAll();sync();
+</script>
+</body>
+</html>

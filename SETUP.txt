@@ -1,0 +1,39 @@
+COLD ROOM STOCK LEDGER – SETUP (about 10 minutes, one time)
+===========================================================
+
+A. CREATE THE GOOGLE SHEET + APP
+1. Open sheets.google.com -> create a blank sheet, name it "Stock Ledger".
+2. Menu: Extensions -> Apps Script.
+3. Delete everything in Code.gs and paste the full content of Code.gs from this zip.
+   Change the line   const SECRET_KEY = '1234';   to your own PIN.
+4. Click + (Files) -> HTML -> name it  Index   (exactly, capital I).
+   Delete what is inside and paste the full content of Index.html.
+5. Save (Ctrl+S). In the function dropdown choose  setup  and press Run.
+   Allow the permissions (Google shows "unverified app" -> Advanced -> Go to project).
+   The sheet now has tabs: Summary, Entries, Days, Images.
+6. Deploy -> New deployment -> type: Web app
+      Execute as: Me
+      Who has access: Anyone
+   Click Deploy and copy the Web app URL (ends with /exec).
+
+B. INSTALL ON THE PHONE
+1. Open the Web app URL in Chrome on the phone.
+2. Go to More -> Google Sheet Connection -> type your PIN -> Save & Connect.
+3. Chrome menu (⋮) -> Add to Home screen. Now it opens like an app.
+   Give the same link + PIN to anyone else who enters data.
+
+C. AFTER YOU CHANGE THE CODE LATER
+Deploy -> Manage deployments -> edit (pencil) -> Version: New version -> Deploy.
+(The URL stays the same.)
+
+OPTIONAL – FULL OFFLINE PWA
+If you want it to open even with no internet, host Index.html, manifest.json,
+sw.js and the two icons on GitHub Pages or Netlify (drag-and-drop the folder),
+open that link, and paste the /exec URL + PIN in More -> Google Sheet Connection.
+Entries made offline are kept on the phone and sync when the net comes back.
+
+WHERE THINGS ARE SAVED
+- Summary tab : one row per day with every figure (for management / Excel)
+- Entries tab : every vehicle / porter / return / mixing / damage / bill entry
+- Days tab    : opening, counted closing, remark, notes per date
+- Images tab  : photo list; photos are in Google Drive -> "Stock Ledger Photos" -> date folder

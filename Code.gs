@@ -3,7 +3,7 @@
  *  Database  : this Google Sheet (tabs are created automatically)
  *  Photos    : Google Drive folder "Stock Ledger Photos" (sub-folder per date)
  *
- *  1. Change SECRET_KEY below (this is the PIN you type in the app).
+ *  1. (No PIN – anyone with the app link can use it.)
  *  2. Run  setup  once (Run ▶ setup) and allow permissions.
  *  3. Deploy ▶ New deployment ▶ Web app
  *        Execute as : Me
@@ -11,7 +11,6 @@
  *  4. Open the Web app URL on your phone ▶ "Add to Home screen".
  *****************************************************************/
 
-const SECRET_KEY   = 'CHANGE_ME';              // <-- CHANGE THIS PIN
 const IMAGE_FOLDER = 'Stock Ledger Photos';
 
 const TABLES = {
@@ -47,7 +46,6 @@ function doPost(e) {
 function handle(body) {
   try {
     const req = JSON.parse(body);
-    if (String(req.key) !== String(SECRET_KEY)) return JSON.stringify({ ok: false, error: 'Wrong PIN' });
     const lock = LockService.getScriptLock();
     lock.waitLock(25000);
     try {

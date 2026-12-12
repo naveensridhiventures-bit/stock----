@@ -167,12 +167,11 @@ nav.bottom button span{display:block;font-size:20px}nav.bottom button.on{color:v
     <div class="btns"><button class="btn" id="exSum">⬇ Daily Summary (Excel CSV)</button><button class="btn sec" id="exEnt">⬇ All Entries (CSV)</button><button class="btn sec" id="exMsg">⬇ Messages (.txt)</button></div>
   </div>
   <div class="card">
-    <h3>Google Sheet Connection</h3>
-    <div id="gasInfo" class="mut" style="margin-bottom:6px"></div>
-    <div id="urlRow"><label class="mut">Apps Script Web App URL</label><input class="inp" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
-    <label class="mut" style="display:block;margin-top:8px">PIN (SECRET_KEY in Code.gs)</label><input class="inp" id="cfgKey" type="password" inputmode="numeric">
+    <h3>Settings &amp; Sync</h3>
+    
+    
     <div class="row"><label>Porter packet size (KG)</label><input id="cfgPk" inputmode="decimal"></div>
-    <div class="btns"><button class="btn" id="cfgSave">Save &amp; Connect</button><button class="btn sec" id="syncNow">⟳ Sync now</button></div>
+    <div class="btns"><button class="btn" id="cfgSave">Save</button><button class="btn sec" id="syncNow">⟳ Sync now</button></div>
     <p class="mut" id="lastSync"></p>
   </div>
 </section>
@@ -232,6 +231,7 @@ const TYPES = {
 const CATS = ['Mixing','Damage','Vehicle','Porter','Bill','Cold Room','Other'];
 const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Phone storage full!')}}};
 let CFG = Object.assign({url:'https://script.google.com/macros/s/AKfycbwIfVh-bkpIteDDAhU6jGLi_GdxdzfEd3ctr4schYLP4WoKh5SozZ0oSEBJe9Kogtnh/exec',key:'',pk:5,optPk:false,optNotes:false,optPend:true}, LS.get('sl_cfg',{}));
+CFG.url = 'https://script.google.com/macros/s/AKfycbwIfVh-bkpIteDDAhU6jGLi_GdxdzfEd3ctr4schYLP4WoKh5SozZ0oSEBJe9Kogtnh/exec'; CFG.key = '';
 let S = LS.get('sl_state',{entries:{},days:{},images:{}});
 let OUT = LS.get('sl_out',[]);
 let CUR = todayStr(), CAT = 'Damage', PHF = 'date', syncing = false, lastErr = '';
@@ -418,9 +418,7 @@ function renderMore(){
     const tags=(c.countDiff?`<span class="tag b">count ${signed(c.countDiff)}</span>`:'')+(c.billDiff?`<span class="tag b">bill ${signed(c.billDiff)}</span>`:'')+(c.opening==null?'<span class="tag b">no opening</span>':'')+(!c.countDiff&&!c.billDiff&&c.opening!=null?'<span class="tag">OK</span>':'');
     return `<div class="it" onclick="goDate('${dt}')"><div class="tx"><b>${dmy(dt)}</b>${tags}<small>Open ${fmt(c.opening)} · Bal ${fmt(c.balance)}</small></div><div class="q">${kg(c.final)}</div></div>`}).join(''):'<p class="mut">No history yet.</p>';
   if(!$('exFrom').value){$('exFrom').value=CUR.slice(0,8)+'01';$('exTo').value=CUR}
-  $('gasInfo').textContent=GAS?'✅ Opened from your Google Apps Script link – the Sheet is connected directly. Just enter the PIN.':'Paste the Web App URL from Apps Script (Deploy ▸ Manage deployments).';
-  $('urlRow').style.display=GAS?'none':'block';
-  if(document.activeElement!==$('cfgUrl'))$('cfgUrl').value=CFG.url;if(document.activeElement!==$('cfgKey'))$('cfgKey').value=CFG.key;$('cfgPk').value=CFG.pk;
+  if(document.activeElement!==$('cfgPk'))$('cfgPk').value=CFG.pk;
 }
 function renderSync(){
   const b=$('syncBtn'),conn=GAS||CFG.url;
@@ -430,7 +428,7 @@ function renderSync(){
   else if(lastErr){b.textContent='⚠ Not synced ('+pend+')';b.style.background='#c62828'}
   else if(pend){b.textContent='● '+pend+' to sync';b.style.background='#c77700'}
   else{b.textContent='✔ Synced';b.style.background='#1a8a4a'}
-  $('banner').innerHTML=!conn?'<div class="banner">Saving on this phone only. Connect your Google Sheet in <b>More ▸ Google Sheet Connection</b> so data is safe and shared.</div>':(conn&&!CFG.key?'<div class="banner">Enter your PIN in <b>More ▸ Google Sheet Connection</b> to sync.</div>':'');
+  $('banner').innerHTML=!conn?'<div class="banner">Saving on this phone only. Connect your Google Sheet in <b>More ▸ Google Sheet Connection</b> so data is safe and shared.</div>':'';
   const ls=LS.get('sl_last',0);$('lastSync').textContent=ls?'Last synced: '+new Date(ls).toLocaleString('en-IN'):'';
 }
 
@@ -542,7 +540,7 @@ function api(payload){
 }
 let sT;function scheduleSync(){clearTimeout(sT);sT=setTimeout(sync,1500)}
 async function sync(manual){
-  if(!(GAS||CFG.url)||!CFG.key){renderSync();if(manual)toast('Set PIN / URL first');return}
+  if(!(GAS||CFG.url)){renderSync();if(manual)toast('Not connected');return}
   if(syncing)return;syncing=true;renderSync();
   try{
     for(const im of Object.values(S.images).filter(i=>i.pending)){
@@ -558,11 +556,11 @@ async function sync(manual){
     (j.data.entries||[]).forEach(r=>N.entries[r.id]=r);(j.data.days||[]).forEach(r=>N.days[r.date]=r);(j.data.images||[]).forEach(r=>N.images[r.id]=r);
     pend.forEach(i=>N.images[i.id]=i);S=N;OUT.forEach(applyOp);save();
     lastErr='';LS.set('sl_last',Date.now());if(manual)toast('Synced ✔');
-  }catch(e){lastErr=String(e.message||e);if(manual||/PIN/.test(lastErr))toast('Sync failed: '+lastErr,4000)}
+  }catch(e){lastErr=String(e.message||e);if(manual)toast('Sync failed: '+lastErr,4000)}
   finally{syncing=false;renderAll()}
 }
 $('syncBtn').onclick=()=>sync(true);$('syncNow').onclick=()=>sync(true);
-$('cfgSave').onclick=()=>{CFG.url=$('cfgUrl').value.trim();CFG.key=$('cfgKey').value.trim();const p=num($('cfgPk').value);CFG.pk=p>0?p:5;LS.set('sl_cfg',CFG);toast('Saved');sync(true)};
+$('cfgSave').onclick=()=>{const p=num($('cfgPk').value);CFG.pk=p>0?p:5;LS.set('sl_cfg',CFG);toast('Saved');sync(true)};
 window.addEventListener('online',()=>sync());
 setInterval(()=>{if(OUT.length||Object.values(S.images).some(i=>i.pending))sync()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
